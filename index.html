@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>卵巢癌多模态术前评估决策辅助工具</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            background: #f0f4f8;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .card {
+            max-width: 750px;
+            width: 100%;
+            background: white;
+            border-radius: 32px;
+            box-shadow: 0 20px 35px -10px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        .header {
+            background: linear-gradient(135deg, #2c3e66 0%, #1a2a44 100%);
+            color: white;
+            padding: 24px 28px;
+            text-align: center;
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 1.6rem;
+            font-weight: 600;
+            letter-spacing: -0.3px;
+        }
+        .header p {
+            margin: 8px 0 0;
+            opacity: 0.85;
+            font-size: 0.85rem;
+        }
+        .content {
+            padding: 28px 32px 32px;
+        }
+        .input-group {
+            margin-bottom: 24px;
+        }
+        label {
+            display: block;
+            font-weight: 600;
+            color: #1e2a3a;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+        }
+        .hint {
+            font-size: 0.75rem;
+            color: #5e6f8d;
+            margin-top: 4px;
+        }
+        input, select {
+            width: 100%;
+            padding: 12px 16px;
+            font-size: 1rem;
+            border: 1px solid #cbd5e1;
+            border-radius: 20px;
+            background: white;
+            transition: 0.2s;
+            font-family: inherit;
+        }
+        input:focus, select:focus {
+            outline: none;
+            border-color: #2c3e66;
+            box-shadow: 0 0 0 3px rgba(44,62,102,0.2);
+        }
+        .radio-group {
+            display: flex;
+            gap: 24px;
+            align-items: center;
+            background: #f8fafc;
+            padding: 10px 16px;
+            border-radius: 40px;
+            border: 1px solid #e2e8f0;
+        }
+        .radio-group label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: normal;
+            margin: 0;
+            cursor: pointer;
+        }
+        button {
+            background: #2c3e66;
+            color: white;
+            border: none;
+            padding: 14px 20px;
+            width: 100%;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: 0.2s;
+            margin-top: 12px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+        }
+        button:hover {
+            background: #1f2c48;
+            transform: translateY(-1px);
+        }
+        .result {
+            margin-top: 28px;
+            background: #eef2ff;
+            border-radius: 28px;
+            padding: 20px;
+            text-align: center;
+            border-left: 6px solid #2c3e66;
+        }
+        .score {
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: #0f172a;
+            line-height: 1;
+        }
+        .decision {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-top: 12px;
+            padding: 8px 16px;
+            display: inline-block;
+            border-radius: 40px;
+        }
+        .decision-direct { background: #e0f2e9; color: #0f6e3f; }
+        .decision-neoadj { background: #fff0e6; color: #b45309; }
+        .footnote {
+            margin-top: 24px;
+            font-size: 0.7rem;
+            color: #5e6f8d;
+            text-align: center;
+            border-top: 1px solid #e2e8f0;
+            padding-top: 20px;
+        }
+        .info-badge {
+            background: #e6edf5;
+            border-radius: 20px;
+            padding: 12px;
+            font-size: 0.8rem;
+            margin-bottom: 20px;
+            color: #1f3a5f;
+        }
+    </style>
+</head>
+<body>
+<div class="card">
+    <div class="header">
+        <h1>📊 卵巢癌多模态术前评估决策辅助系统</h1>
+        <p>整合影像组学 · 血清标志物 · 基因检测 | 辅助个体化手术决策</p>
+    </div>
+    <div class="content">
+        <div class="info-badge">
+            🔬 本工具基于项目组构建的多模态融合预测模型（AUC=0.938）。<br>
+            综合评分 = 0.62×P_负荷 + 0.17×(ROMA/100) + 0.12×(CPH-I/100) + 0.09×BRCA1/2<br>
+            ▶ 阈值0.65：≥0.65建议新辅助化疗后手术；＜0.65建议直接手术。
+        </div>
+
+        <div class="input-group">
+            <label>📈 影像组学预测的高肿瘤负荷概率（P_负荷）</label>
+            <input type="number" id="p_load" step="0.01" min="0" max="1" value="0.50" placeholder="0.00-1.00，例如0.65">
+            <div class="hint">基于能谱CT影像组学模型（AUC=0.851），值越高提示腹腔播散越广泛，R0切除难度越大。</div>
+        </div>
+
+        <div class="input-group">
+            <label>🧪 ROMA指数（卵巢恶性肿瘤风险算法）</label>
+            <input type="number" id="roma" step="1" min="0" max="100" value="40" placeholder="0-100">
+            <div class="hint">连续值，绝经前参考值<75%，绝经后参考值<50%为低风险</div>
+        </div>
+
+        <div class="input-group">
+            <label>📐 CPH-I指数（哥本哈根指数）</label>
+            <input type="number" id="cphi" step="1" min="0" max="100" value="45" placeholder="0-100">
+            <div class="hint">联合CA125及HE4，特异性优于ROMA</div>
+        </div>
+
+        <div class="input-group">
+            <label>🧬 BRCA1/2基因突变状态</label>
+            <div class="radio-group">
+                <label><input type="radio" name="brca" value="0" checked> 野生型（无突变）</label>
+                <label><input type="radio" name="brca" value="1"> 突变型（有BRCA1/2突变）</label>
+            </div>
+        </div>
+
+        <button id="calcBtn">🩺 生成综合评估与决策建议</button>
+
+        <div class="result" id="resultArea" style="display: none;">
+            <div style="font-weight: 500; margin-bottom: 8px;">📊 综合风险评分</div>
+            <div class="score" id="scoreValue">-</div>
+            <div id="decisionText" class="decision">-</div>
+            <div style="margin-top: 14px; font-size: 0.85rem; color: #334155;" id="explainText"></div>
+        </div>
+
+        <div class="footnote">
+            * 本工具基于回顾性122例患者建立的Logistic回归模型（权重系数经标准化），供临床科研参考。<br>
+            ⏺ 实际临床决策需结合MDT讨论及患者具体情况。验证集准确率87.8%，敏感度89.5%，特异度86.1%。
+        </div>
+    </div>
+</div>
+
+<script>
+    // 模型权重和阈值（依据创新点一所述）
+    const WEIGHT_P_LOAD = 0.62;
+    const WEIGHT_ROMA = 0.17;
+    const WEIGHT_CPH_I = 0.12;
+    const WEIGHT_BRCA = 0.09;
+    const THRESHOLD = 0.65;   // 综合评分≥0.65 → 新辅助后手术
+
+    function calculateScore(pLoad, roma, cphi, brca) {
+        let romaNorm = roma / 100;
+        let cphiNorm = cphi / 100;
+        let score = WEIGHT_P_LOAD * pLoad +
+                    WEIGHT_ROMA * romaNorm +
+                    WEIGHT_CPH_I * cphiNorm +
+                    WEIGHT_BRCA * brca;
+        return Math.min(1.0, Math.max(0.0, score));
+    }
+
+    function interpret(score) {
+        if (score >= THRESHOLD) {
+            return {
+                decision: "建议新辅助化疗后手术",
+                decisionClass: "decision-neoadj",
+                explain: `综合评分 ${score.toFixed(3)} ≥ 阈值0.65，预测R0切除难度大，推荐术前新辅助化疗（或新辅助免疫联合化疗），再行肿瘤细胞减灭术。`
+            };
+        } else {
+            return {
+                decision: "建议直接手术",
+                decisionClass: "decision-direct",
+                explain: `综合评分 ${score.toFixed(3)} < 阈值0.65，预测可直接达到R0切除，建议直接行肿瘤细胞减灭术。`
+            };
+        }
+    }
+
+    document.getElementById('calcBtn').addEventListener('click', function () {
+        let pLoad = parseFloat(document.getElementById('p_load').value);
+        let roma = parseFloat(document.getElementById('roma').value);
+        let cphi = parseFloat(document.getElementById('cphi').value);
+        let brca = parseInt(document.querySelector('input[name="brca"]:checked').value);
+
+        if (isNaN(pLoad) || pLoad < 0 || pLoad > 1) {
+            alert("请输入有效的P_负荷值（0-1之间）");
+            return;
+        }
+        if (isNaN(roma) || roma < 0 || roma > 100) {
+            alert("请输入有效的ROMA指数（0-100）");
+            return;
+        }
+        if (isNaN(cphi) || cphi < 0 || cphi > 100) {
+            alert("请输入有效的CPH-I指数（0-100）");
+            return;
+        }
+
+        let score = calculateScore(pLoad, roma, cphi, brca);
+        let interpretation = interpret(score);
+
+        let resultDiv = document.getElementById('resultArea');
+        resultDiv.style.display = 'block';
+        document.getElementById('scoreValue').innerHTML = score.toFixed(4);
+        let decisionDiv = document.getElementById('decisionText');
+        decisionDiv.innerHTML = interpretation.decision;
+        decisionDiv.className = "decision " + interpretation.decisionClass;
+        document.getElementById('explainText').innerHTML = interpretation.explain;
+    });
+</script>
+</body>
+</html>
